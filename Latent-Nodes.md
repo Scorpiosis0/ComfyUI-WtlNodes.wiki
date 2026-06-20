@@ -18,7 +18,7 @@ In Manual Mode (`use_ratio = false`), raw width/height values are used directly 
 
 The `orientation` toggle swaps width and height when in Ratio Mode, switching between landscape and portrait framing without changing the ratio or resolution selection.
 
-The latent is created as a zero-filled tensor of shape `[batch, 4, height//8, width//8]` — the standard 8× spatial compression used by SD 1.x, SDXL, and SD3 models.
+The latent is created as a zero-filled tensor of shape `[batch, 4, height//latent_compression, width//latent_compression]`. The `latent_compression` slider defaults to 8 (correct for SD 1.x, SDXL, SD3). Adjust it if your VAE uses a different spatial downscale factor.
 
 ### Available Ratio Presets
 
@@ -44,14 +44,15 @@ The latent is created as a zero-filled tensor of shape `[batch, 4, height//8, wi
 | `width` | INT (64 step) | 1024 | Manual width in pixels |
 | `height` | INT (64 step) | 1024 | Manual height in pixels |
 | `batch_size` | INT | 1 | Number of latents in the batch |
+| `latent_compression` | INT (1–64) | 8 | Spatial compression factor of the VAE. 8 = SD/SDXL/SD3. Change only if your model uses a non-standard VAE downscale. |
 
 ### Outputs
 
 | Output | Type | Description |
 |---|---|---|
 | `Latent` | LATENT | Empty latent tensor |
-| `Latent Width` | INT | Width in latent space (pixels ÷ 8) |
-| `Latent Height` | INT | Height in latent space (pixels ÷ 8) |
+| `Latent Width` | INT | Width in latent space (pixels ÷ latent_compression) |
+| `Latent Height` | INT | Height in latent space (pixels ÷ latent_compression) |
 | `Width` | INT | Width in pixels |
 | `Height` | INT | Height in pixels |
 

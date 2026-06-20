@@ -1,6 +1,6 @@
 # Mask Nodes
 
-Six nodes for processing and transforming masks — the geometric equivalents of the [[Image Transform]] nodes, plus two dedicated mask-specific utilities. All support the [[Live Preview System]].
+Seven nodes for processing and transforming masks — the geometric equivalents of the [[Image Transform]] nodes, plus dedicated mask-specific utilities. All interactive nodes support the [[Live Preview System]].
 
 ---
 
@@ -23,6 +23,29 @@ Same as [[Image Transform]] nodes:
 | `area` | Best for downscaling. |
 
 > **Tip:** Use `nearest` interpolation for binary masks (segmentation, inpainting) to preserve hard edges. Use `bilinear` or above only if you intentionally want softened mask edges after the transform.
+
+---
+
+## RAM Preview Mask
+
+**Category:** `WtlNodes/mask`
+
+Displays a mask in the node's preview panel without saving anything to disk. The mask batch is converted to greyscale RGB and sent to the browser via WebSocket in memory — the same mechanism used by all interactive nodes during their live preview loops.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `mask` | MASK | The mask to preview |
+
+### Outputs
+
+None — output node only (`OUTPUT_NODE = True`). The mask is displayed as a greyscale image in the node preview.
+
+### Tips
+
+- Drop this anywhere in a mask chain to inspect intermediate masks without writing to disk.
+- Shows the first mask in the batch as a greyscale image (white = masked, black = unmasked).
 
 ---
 
