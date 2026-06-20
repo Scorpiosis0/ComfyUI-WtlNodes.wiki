@@ -175,8 +175,6 @@ The `intensity` parameter is a global master blend between the clean image and t
 |---|---|---|
 | `IMAGE` | IMAGE | Image with film artifacts applied |
 
-> **Requires:** `image/film_artifacts_cache.pkl` — generate this file by running the included cache generation script before first use.
-
 ---
 
 ## Image Filters

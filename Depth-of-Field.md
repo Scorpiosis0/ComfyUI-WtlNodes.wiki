@@ -20,7 +20,7 @@ For each image in the batch:
    - Pixels below the hard zone: `blur_mask = (hard_zone_min − depth) / focus_range`
    - Pixels above the hard zone: `blur_mask = (depth − hard_zone_max) / focus_range`
    - The result is clamped to `[0, 1]`, giving a smooth ramp from sharp to fully blurred.
-4. **Edge fix:** If `edge_fix > 0`, a morphological dilate→erode pass with an elliptical kernel is applied to the blur mask. This removes the sharp black halos that some depth models produce around foreground objects.
+4. **Edge fix:** If `edge_fix > 0`, a morphological **closing** (dilate → erode) pass with an elliptical kernel is applied to the blur mask. This can help produce cleaner, tighter edges around the in-focus zone on some depth models.
 5. **Blur application:** A Gaussian kernel is computed from `blur_strength`. Each pixel is blended: `result = original × (1 − blur_mask) + blurred × blur_mask`.
 
 All heavy lifting (blur kernel, numpy operations) runs on CPU with OpenCV.
@@ -37,7 +37,7 @@ The node also outputs the **blur mask** as a MASK, which can be used downstream 
 | `blur_strength` | FLOAT | 0.0 to 100.0 | 10.0 | Maximum Gaussian blur radius in pixels. Higher = more blur on out-of-focus areas. |
 | `hard_focus_range` | FLOAT | 0.0 to 0.5 | 0.0 | Size of the hard in-focus zone around `focus_depth`. Pixels within this range get zero blur. |
 | `focus_range` | FLOAT | 0.0 to 1.0 | 0.25 | Falloff distance — how many depth units it takes to ramp from sharp to fully blurred. |
-| `edge_fix` | INT | 0 to 5 | 0 | Morphological kernel size for smoothing mask edges. Set to 2–3 when foreground halos are visible. |
+| `edge_fix` | INT | 0 to 5 | 0 | Closing kernel size (dilate→erode) applied to the blur mask. Fills thin unblurred strips at depth boundaries. |
 
 ### Outputs
 
@@ -50,7 +50,7 @@ The node also outputs the **blur mask** as a MASK, which can be used downstream 
 
 - **Depth map polarity varies by model.** Some models output 0 = near, 1 = far (inverse depth). If your blur appears on the wrong objects, try `focus_depth = 1 - desired_depth`.
 - **Depth Anything V2** works reliably for most scenes. **DepthPro** produces sharper object boundaries, especially for characters.
-- `edge_fix = 3` is a good starting point when you see black fringe around foreground objects.
+- `edge_fix = 2–3` can help get cleaner, tighter edges around the in-focus zone on some depth models. Leave at 0 if edges already look clean.
 - The output `blur_mask` is useful for selective compositing — e.g., feeding it to an inpaint node to only regenerate out-of-focus regions.
 
 ---
@@ -114,8 +114,8 @@ When enabled, the border zone between in-focus and out-of-focus areas receives a
 | `blur_strength` | FLOAT | 0.0 to 100.0 | 10.0 | Maximum blur kernel size |
 | `focal_plane` | FLOAT | 0.0 to 0.5 | 0.0 | Hard in-focus zone half-width around `focal_point` |
 | `focus_falloff` | FLOAT | 0.0 to 1.0 | 0.25 | Depth units over which blur ramps from 0 to max |
-| `edge_fix` | INT | 0 to 5 | 0 | Morphological edge smoothing on the blur mask |
-| `in_focus_mask_fix` | INT | 0 to 10 | 0 | Dilates the sharp zone mask by N pixels to fix edge halos |
+| `edge_fix` | INT | 0 to 5 | 0 | Closing (dilate→erode) on the blur mask — fills thin unblurred strips at depth boundaries |
+| `in_focus_mask_fix` | INT | 0 to 10 | 0 | Dilates the in-focus zone by N pixels — extends the sharp cutout to catch fine edges (hair, fur) the depth model under-segmented |
 | `bokeh_shape` | ENUM | circle / hexagon / octagon | circle | Shape of the simulated lens aperture |
 | `highlight_factor` | FLOAT | 0.0 to 1.0 | 0.0 | Strength of highlight bloom in bokeh areas |
 | `highlight_threshold_low` | FLOAT | 0.0 to 1.0 | 0.0 | Luminance lower bound for highlight detection |

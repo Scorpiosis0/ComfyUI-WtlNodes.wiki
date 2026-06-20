@@ -24,12 +24,11 @@ Every interactive node exposes an `apply_type` dropdown:
 
 | Value | Behavior |
 |---|---|
-| `none` | Applies the node's widget values directly, no preview loop. Fast and deterministic. |
-| `auto_apply` | Same as `none` — alias for pipeline/batch use. |
-| `apply_all` | Pauses the workflow on this node. Previews the **entire batch at once**. One Apply/Skip decision covers all images. |
-| `none` (batch mode) | For some nodes, the default batch mode previews images **one by one**, letting you apply or skip each individually before moving to the next. |
+| `none` | Pauses the workflow and previews images **one by one**. For each image you get Apply/Skip buttons before the node moves to the next. |
+| `auto_apply` | Applies the widget values directly with no pause and no preview loop — pure automatic mode for pipelines. |
+| `apply_all` | Pauses the workflow and previews the **entire batch at once**. One Apply/Skip decision applies to all images. |
 
-> **Tip:** Use `auto_apply` or `none` in automated pipelines or when batch processing without manual intervention. Use `apply_all` for single-image interactive grading sessions.
+> **Tip:** Use `auto_apply` for automated pipelines where no manual intervention is needed. Use `none` to step through each image in a batch individually. Use `apply_all` to treat the whole batch as one unit.
 
 ---
 
@@ -49,7 +48,7 @@ Previews are sent directly to the browser via WebSocket using base64-encoded ima
 
 - **Apply** — commits the current slider values and continues the workflow
 - **Skip** — passes the original input through unchanged, exits the preview loop
-- **Apply Again** — re-enters the preview loop for the same image (available on select nodes)
+- **Apply Again** — applies the effect and immediately re-enters the preview loop on the result, so the next adjustment is applied on top of the already-effected image (accumulative, without exiting)
 
 ---
 

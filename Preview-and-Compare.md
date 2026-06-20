@@ -28,7 +28,7 @@ None — this is an output node (`OUTPUT_NODE = True`). The image is shown in th
 
 ### Tips
 
-- Use this anywhere in the middle of a workflow to inspect intermediate results without disrupting the pipeline with a Save Image node.
+- Use this anywhere in the middle of a workflow to inspect intermediate results without writing anything to disk.
 - Supports batches — all images in the batch are shown in sequence in the preview panel.
 
 ---

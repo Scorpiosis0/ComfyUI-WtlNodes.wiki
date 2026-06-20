@@ -8,7 +8,7 @@ Six nodes for processing and transforming masks — the geometric equivalents of
 
 ### Enhanced Visibility
 
-All four geometric mask transform nodes (Resize, Rotation, Zoom, Translation) include an `enhanced_visibility` toggle. When enabled, the mask preview is boosted to make it easier to see in the node's preview area — masks are often very faint at natural values and this helps during interactive adjustment. The output MASK is unaffected by this setting.
+All four geometric mask transform nodes (Resize, Rotation, Zoom, Translation) include an `enhanced_visibility` toggle. When enabled, the preview background is filled solid red so the mask edges are clearly visible while you adjust the transform — without red, moving a dark mask over a dark background makes it nearly impossible to judge the position. The output MASK is unaffected by this setting.
 
 ### Interpolation Methods
 
@@ -125,7 +125,7 @@ Resizes a mask to a target size, with the same Absolute/Multiplier modes and fit
 | `multiplier` | FLOAT | 0.1 to 8.0 | 1.0 | Scale factor (Multiplier mode) |
 | `interpolation` | ENUM | — | nearest | Interpolation method. Default `nearest` for binary mask integrity. |
 | `fit_mode` | ENUM | crop / adjust / fit | crop | Canvas fit behavior |
-| `enhanced_visibility` | BOOLEAN | — | false | Boost mask brightness in preview |
+| `enhanced_visibility` | BOOLEAN | — | false | Fills preview background red to make mask edges visible during adjustment |
 | `apply_type` | ENUM | — | none | Preview mode. See [[Live Preview System]]. |
 
 ### Outputs
@@ -150,7 +150,7 @@ Rotates a mask by an arbitrary angle in degrees. Identical functionality to [[Im
 | `rotate` | FLOAT | -360.0 to 360.0 | 0.0 | Rotation angle in degrees |
 | `interpolation` | ENUM | — | nearest | Interpolation method |
 | `fit_mode` | ENUM | crop / fit / adjust / none | crop | Canvas fit behavior |
-| `enhanced_visibility` | BOOLEAN | — | false | Boost mask brightness in preview |
+| `enhanced_visibility` | BOOLEAN | — | false | Fills preview background red to make mask edges visible during adjustment |
 | `apply_type` | ENUM | — | none | Preview mode. See [[Live Preview System]]. |
 
 ### Outputs
@@ -176,7 +176,7 @@ Zooms and optionally translates a mask. Identical functionality to [[Image Trans
 | `translate_x` | INT | -4096 to 4096 | 0 | Horizontal offset after zoom |
 | `translate_y` | INT | -4096 to 4096 | 0 | Vertical offset after zoom |
 | `interpolation` | ENUM | — | nearest | Interpolation method |
-| `enhanced_visibility` | BOOLEAN | — | false | Boost mask brightness in preview |
+| `enhanced_visibility` | BOOLEAN | — | false | Fills preview background red to make mask edges visible during adjustment |
 | `apply_type` | ENUM | — | none | Preview mode. See [[Live Preview System]]. |
 
 ### Outputs
@@ -200,7 +200,7 @@ Shifts a mask horizontally and/or vertically by a pixel offset. Identical to [[I
 | `mask` | MASK | — | — | Input mask |
 | `translate_x` | INT | -4096 to 4096 | 0 | Horizontal shift in pixels |
 | `translate_y` | INT | -4096 to 4096 | 0 | Vertical shift in pixels |
-| `enhanced_visibility` | BOOLEAN | — | false | Boost mask brightness in preview |
+| `enhanced_visibility` | BOOLEAN | — | false | Fills preview background red to make mask edges visible during adjustment |
 | `apply_type` | ENUM | — | none | Preview mode. See [[Live Preview System]]. |
 
 ### Outputs

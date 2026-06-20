@@ -145,10 +145,8 @@ The `tile_factor` controls how many tiles span the short dimension:
 | Value | Short side tiles |
 |---|---|
 | `/2` | 2 tiles |
-| `/3` | 3 tiles |
 | `/4` | 4 tiles |
-| `/5` | 5 tiles |
-| `/6` | 6 tiles |
+| `/8` | 8 tiles |
 
 The long side automatically gets as many tiles as needed to cover the dimension at the derived tile size.
 
@@ -161,7 +159,7 @@ The long side automatically gets as many tiles as needed to cover the dimension 
 | `sampler` | SAMPLER | — | — | Sampler (Euler, DPM++, etc.) |
 | `sigmas` | SIGMAS | — | — | Sigma schedule |
 | `latent_image` | LATENT | — | — | The latent to sample into |
-| `tile_factor` | ENUM | /2 to /6 | /2 | Number of tiles along the short side |
+| `tile_factor` | ENUM | /2, /4, /8 | /2 | Number of tiles along the short side |
 | `context_size` | INT | 0 to 512 | 256 | Pixels of surrounding image included as context per tile |
 | `seam_flat_width` | INT | 8 to 256 | 128 | Width of the fully regenerated zone at each seam |
 | `seam_feather` | INT | 0 to 256 | 128 | Feather falloff width on each side of the seam flat zone |
@@ -177,7 +175,7 @@ The long side automatically gets as many tiles as needed to cover the dimension 
 ### Tips
 
 - `tile_factor = /2` with `context_size = 256` and `seam_flat_width = 128` + `seam_feather = 128` are good defaults for 2× resolution generation.
-- `seam_fix_max_sigma = 0.4–0.6` fixes most seam artifacts without changing tile content noticeably.
+- `seam_fix_max_sigma = 0.6–0.8` fixes most seam artifacts without changing tile content noticeably.
 - Increase `context_size` if tiles look coherent individually but still show content discontinuities at boundaries.
 - The `tiles` output is useful for debugging — it shows you exactly where tile boundaries fell.
 - This node is in the `sampling/custom_sampling` category, not `WtlNodes` — slot it in place of the standard `SamplerCustomAdvanced` node.
