@@ -12,8 +12,6 @@ A full camera-simulation depth-of-field system with physically shaped bokeh kern
 
 The depth map is normalized to `[0, 1]`. A hard in-focus zone `[focal_point − focal_plane, focal_point + focal_plane]` is defined — pixels within it get zero blur. Outside that zone the blur mask ramps linearly with depth distance divided by `focus_falloff`, clamped to `[0, 1]`.
 
-If `edge_fix > 0`, a morphological closing (dilate → erode) pass is applied to the blur mask to fill thin unblurred strips at depth boundaries.
-
 ### Depth-graduated bokeh
 
 8 blur levels are computed, with bokeh kernel sizes linearly interpolated from 1 px up to `max_kernel` (derived from `blur_strength`). Each pixel is blended between its two nearest levels based on its blur mask value. This produces smooth, graduated bokeh that closely mimics how a real lens blurs objects at varying distances — pixels barely out of focus get a small COC, pixels far from the focal plane get the full kernel.
