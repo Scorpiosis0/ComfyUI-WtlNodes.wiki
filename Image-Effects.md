@@ -223,35 +223,47 @@ A multi-mode stylistic filter node offering 11 distinct visual treatments. Each 
 
 **Category:** `WtlNodes/image`
 
-A highly detailed CRT monitor simulation with eight individually controllable parameters covering every major visual characteristic of a CRT display. Designed to produce both subtle vintage-monitor looks and extreme stylised CRT aesthetics.
+A full CRT monitor simulation covering every major visual characteristic of a real display — phosphor structure, beam optics, scanline mask, screen curvature, and signal artifacts. Each layer is independently controllable and all parameters are live-adjustable.
 
 ### How It Works
 
-The effect composites multiple layers:
+Effects are applied in this order:
 
-1. **Scanlines:** Horizontal dark bands at regular intervals. `scanline_intensity` controls how dark they are; `scanline_width` controls their frequency.
-2. **Barrel curvature:** The image is warped using a radial distortion formula to simulate the convex glass surface of a CRT tube. Corners are filled with black.
-3. **Chromatic aberration:** Independent channel shifts simulate the RGB electron gun misalignment common in CRTs. Controlled by the `chromatic_aberration` parameter (separate from the standalone Chromatic Aberration node).
-4. **Halation:** A bright glow applied to highlight areas, simulating the light leakage from the phosphor coating. Higher values produce a bloom-like effect around bright elements.
-5. **Phosphor dots:** A regular dot-grid pattern overlaid on the image, mimicking the phosphor triad structure of a real CRT screen.
-6. **Noise:** Random frame noise, seeded per-session, simulating signal noise and RF interference.
-7. **Vignette:** Radial darkening toward the screen edges, mimicking the reduced brightness falloff of CRT periphery.
-
-Each of these is independently blendable from 0 (off) to their respective maximum — you can enable only the effects you want.
+1. **Grayscale** *(optional)*: Desaturates the image to luminance before any CRT processing. Pairs cleanly with `phosphor_tint` for a pure monochrome-phosphor look.
+2. **Phosphor tint:** Shifts the image toward P31 green-phosphor character — high contrast, crushed darks, warm green highlights. At full strength the image becomes green/black with no original colour.
+3. **Defocus:** Small isotropic Gaussian blur modelling electron beam spot size and aperture-grille bleed. Gives each pixel a subtle phosphor halo that softens the underlying image the way real CRT optics do.
+4. **Phosphor dots:** RGB cosine triad overlay mimicking the sub-pixel structure of the phosphor screen. Each period contains a red, green, and blue cosine peak offset by a third, with a vertical sine modulation for the vertical mask structure.
+5. **Halation:** Full-frame additive glow simulating light diffusion through the glass faceplate and phosphor persistence. Brighter pixels bloom into their surroundings.
+6. **Bloom:** Threshold-based multi-scale glow (2% + 9% of short dimension, blended 65/35) applied to highlights only. Runs before the scanline structure so it does not produce hard kernel-edge rings.
+7. **Scanlines:** Periodic dark bands matching the inter-row shadow mask — `cos(π·y / spacing)²` gives bright phosphor-row centres and dark gaps between them, with period exactly equal to `scanline_spacing` pixels.
+8. **Raster beam:** Stylistic single bright line at a fixed vertical position, simulating the visible sweep of the electron beam on low-persistence phosphors. Brightness is modulated per-column by the underlying image luma, so the beam glows harder over bright content, giving it an organic horizontal ripple.
+9. **Noise:** Per-session random frame noise applied before curvature so it does not appear on the black border.
+10. **Barrel curvature:** Radial distortion in normalised device coordinates — produces even black borders on all sides regardless of image aspect ratio.
+11. **Chromatic aberration:** Red and blue channel horizontal offset simulating electron gun misalignment.
+12. **Vignette:** Radial brightness falloff toward the screen edges.
 
 ### Parameters
 
 | Parameter | Type | Range | Default | Description |
 |---|---|---|---|---|
 | `image` | IMAGE | — | — | Input image |
-| `scanline_intensity` | FLOAT | 0.0 to 1.0 | 0.3 | Darkness of horizontal scanlines. 0 = no scanlines. |
-| `scanline_width` | FLOAT | 1.0 to 10.0 | 2.0 | Spacing between scanlines. Higher = wider, fewer lines. |
+| `beam_intensity` | FLOAT | 0.0 to 1.0 | 0.5 | Brightness of the raster beam trace. 0 = disabled. |
+| `beam_position` | FLOAT | 0.0 to 100.0 | 50.0 | Vertical position of the beam. 0 = top, 100 = bottom. |
+| `beam_width` | FLOAT | 0.3 to 20.0 | 2.0 | Core Gaussian sigma in pixels. Larger = wider, softer line. |
+| `beam_glow` | FLOAT | 0.0 to 1.0 | 0.5 | Halo radius around the beam core. Uses Hann-windowed Laplacian — zero slope at boundary, invisible edge on dark backgrounds. |
+| `scanline_intensity` | FLOAT | 0.0 to 1.0 | 0.3 | Darkness of the inter-row gaps in the phosphor shadow mask. |
+| `scanline_spacing` | INT | 2 to 8 | 3 | Pixels per scanline period. 2 = alternating rows; higher = wider phosphor rows. |
 | `curvature` | FLOAT | 0.0 to 0.5 | 0.15 | Barrel distortion amount. 0 = flat; 0.5 = very curved. |
-| `chromatic_aberration` | FLOAT | 0.0 to 1.0 | — | RGB channel shift magnitude |
-| `halation` | FLOAT | 0.0 to 1.0 | — | Highlight glow/bloom intensity |
-| `phosphor_dots` | FLOAT | 0.0 to 1.0 | — | Visibility of phosphor dot grid overlay |
-| `noise` | FLOAT | 0.0 to 1.0 | — | Frame noise intensity |
-| `vignette` | FLOAT | 0.0 to 1.0 | — | Edge darkening amount |
+| `chromatic_aberration` | FLOAT | 0.0 to 5.0 | 1.0 | Red/blue channel horizontal offset in pixels. |
+| `halation` | FLOAT | 0.0 to 1.0 | 0.2 | Screen-glass diffusion glow intensity. |
+| `bloom` | FLOAT | 0.0 to 1.0 | 0.35 | Highlight bloom strength. |
+| `phosphor_tint` | FLOAT | 0.0 to 1.0 | 0.2 | Blend toward P31 green-phosphor palette. |
+| `phosphor_dots` | FLOAT | 0.0 to 1.0 | 0.15 | Visibility of the RGB sub-pixel triad overlay. |
+| `phosphor_dot_size` | FLOAT | 1.0 to 12.0 | 3.0 | Period of the phosphor triad in pixels. |
+| `defocus` | FLOAT | 0.0 to 1.0 | 0.3 | Beam spot blur — softens the image before all other effects. |
+| `noise` | FLOAT | 0.0 to 1.0 | 0.1 | Frame noise intensity. Seeded per-session for consistent noise during interactive adjustment. |
+| `vignette` | FLOAT | 0.0 to 1.0 | 0.4 | Edge darkening amount. |
+| `grayscale` | BOOLEAN | — | false | Desaturate to luminance before processing. Pair with `phosphor_tint` for a pure green-phosphor monochrome look. |
 | `apply_type` | ENUM | — | none | Preview mode. See [[Live Preview System]]. |
 
 ### Outputs
@@ -262,9 +274,12 @@ Each of these is independently blendable from 0 (off) to their respective maximu
 
 ### Tips
 
-- For a subtle vintage monitor look: `scanline_intensity = 0.15`, `curvature = 0.05`, `vignette = 0.3`, rest at 0.
-- For an extreme CRT aesthetic: max out `phosphor_dots`, `scanline_intensity`, `curvature`, and add some `noise`.
-- `halation` pairs well with bright AI-generated images that have a lot of emissive-looking elements (neon signs, glowing eyes, etc.).
+- For a subtle vintage monitor: `defocus = 0.2`, `scanline_intensity = 0.2`, `curvature = 0.05`, `vignette = 0.3`, rest low or off.
+- For a green-phosphor terminal: enable `grayscale`, set `phosphor_tint = 0.8–1.0`, add some `halation` and `bloom`.
+- For an extreme arcade-CRT look: high `phosphor_dots`, `scanline_intensity`, `curvature`, `bloom`, and some `noise`.
+- `beam_intensity` is a stylistic effect — it represents the visible raster sweep seen on low-persistence phosphors, not standard TV scanlines. Use sparingly for a "screen in a dark room" feel.
+- `phosphor_dot_size` should roughly match `scanline_spacing` × 1.5 for a physically plausible triad-to-row ratio.
+- Bloom and halation are doubled in effective strength compared to their raw values to compensate for the darkening introduced by `phosphor_dots` at higher intensities.
 
 ---
 
