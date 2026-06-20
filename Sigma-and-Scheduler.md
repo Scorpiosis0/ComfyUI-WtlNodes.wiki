@@ -12,19 +12,41 @@ A custom sigma scheduler that applies independent cosine easing to the beginning
 
 ### Background
 
-Standard schedulers like `cosine` or `karras` apply a fixed mathematical relationship across the full schedule. The Dual Ease Cosine Scheduler was developed through FID (Fréchet Inception Distance) measurement and ablation testing to find parameter values that perform well across a variety of models and prompts. The key insight is that the top and bottom of the sigma curve benefit from different easing strengths — the downward ramp from `sigma_max` benefits from a gentler ease-in so the model is not immediately committed to course structure, while the final convergence benefits from a sharper ease-out so fine details are locked in cleanly.
+Standard schedulers like `cosine` or `karras` apply a fixed mathematical relationship across the full schedule. The Dual Ease Cosine Scheduler was developed through FID (Fréchet Inception Distance) measurement and ablation testing to find parameter values that perform well across a variety of models and prompts. The key insight is that the top and bottom of the sigma curve benefit from different easing strengths — the downward ramp from `sigma_max` benefits from a gentler ease-in so the model is not immediately committed to coarse structure, while the final convergence benefits from a sharper ease-out so fine details are locked in cleanly.
+
+### Tuning Methodology
+
+The default values (`rho_start = 5.5`, `rho_end = 1.2`) were selected through a systematic ablation study using FID (Fréchet Inception Distance) as the objective metric:
+
+- **Dataset:** CIFAR-10, 40,000 samples used for FID evaluation
+- **Model:** Custom U-Net diffusion model trained on CIFAR-10 (trained for 2048 epochs)
+- **FID computation:** InceptionV3 feature extraction, Fréchet distance between real and generated distributions
+- **Search grid:**
+  - `rho_start` swept over `[5.0, 5.25, 5.5, 5.75]`
+  - `rho_end` swept over `[1.0, 1.1, 1.2]`
+  - All 12 combinations evaluated with 40k generated samples each
+- **Selection:** The combination producing the lowest FID score was chosen as the default
+
+Results were exported as a heatmap over the (`rho_start`, `rho_end`) grid, with `rho_start = 5.5` and `rho_end = 1.2` emerging as the best-performing configuration.
 
 ### How It Works
 
-The scheduler generates a sequence of `steps + 1` sigma values interpolated between `sigma_max` and `sigma_min` using a hybrid cosine-power curve:
+The exact formula per step at normalized time `x ∈ [0, 1]`:
 
-1. A normalized time axis `t ∈ [0, 1]` is created with `steps + 1` points.
-2. For the upper half of the schedule (`t < 0.5`): a cosine-based easing function with exponent `rho_start` controls the curve.
-3. For the lower half (`t >= 0.5`): a cosine-based easing function with exponent `rho_end` controls the curve.
-4. The two halves are joined smoothly and mapped to the `[sigma_min, sigma_max]` range.
-5. A final `0.0` is appended (as required by all ComfyUI sigma schedules).
+```
+rho(x)   = rho_start + (rho_end - rho_start) * x
+eased(x) = ((1 + cos(π * x)) / 2) ^ rho(x)
+sigma(x) = sigma_max - (sigma_max - sigma_min) * (1 - eased(x))
+```
 
-The dual-exponent design means you can make the top of the schedule aggressive (fast initial denoising) while making the bottom conservative (slow, gentle final refinement), or vice versa, without affecting either half.
+The exponent `rho` transitions linearly from `rho_start` at the beginning of the schedule to `rho_end` at the end. Because it modulates the power applied to the cosine term, it non-linearly reshapes how quickly sigma descends at each phase:
+
+- High `rho_start` → slow initial descent → model spends more time at high noise levels, allowing more exploration before committing to structure
+- Low `rho_end` → fast final convergence → model sharpens details quickly at the end
+
+After computing all steps, a final `0.0` is appended to terminate denoising (standard for all ComfyUI sigma schedules). A minimum spacing of `1e-4` is enforced between consecutive sigma values to prevent SDE instability.
+
+The dual-exponent design means you can tune each phase completely independently, unlike fixed-exponent schedulers where a single `rho` affects the entire curve uniformly.
 
 ### Parameters
 
