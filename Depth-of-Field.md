@@ -50,7 +50,7 @@ The node also outputs the **blur mask** as a MASK, which can be used downstream 
 
 - **Depth map polarity varies by model.** Some models output 0 = near, 1 = far (inverse depth). If your blur appears on the wrong objects, try `focus_depth = 1 - desired_depth`.
 - **Depth Anything V2** works reliably for most scenes. **DepthPro** produces sharper object boundaries, especially for characters.
-- `edge_fix = 2–3` can help get cleaner, tighter edges around the in-focus zone on some depth models. Leave at 0 if edges already look clean.
+- `edge_fix = 2–3` can help get cleaner, tighter edges around the in-focus zone on some depth models. Leave at 0 if edges already look clean. Note that higher values may clip small features like hair strands into the blurred region — use `in_focus_mask_fix` to recover them.
 - The output `blur_mask` is useful for selective compositing — e.g., feeding it to an inpaint node to only regenerate out-of-focus regions.
 
 ---
