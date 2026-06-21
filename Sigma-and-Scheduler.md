@@ -53,10 +53,11 @@ The dual-exponent design means you can tune each phase completely independently,
 | Parameter | Type | Range | Default | Description |
 |---|---|---|---|---|
 | `steps` | INT | 1 to 10000 | 20 | Number of sampling steps. The output has `steps + 1` values. |
-| `sigma_max` | FLOAT | 0.0 to 1000.0 | 14.614642 | Maximum sigma (start of denoising). Default matches SDXL's max. |
-| `sigma_min` | FLOAT | 0.0 to 1000.0 | 0.02917 | Minimum sigma (end of denoising before the terminal 0). |
+| `sigma_max` | FLOAT | 0.0 to 1000.0 | 14.614642 | Maximum sigma (start of denoising). Overridden by `model` if connected. |
+| `sigma_min` | FLOAT | 0.0 to 1000.0 | 0.02917 | Minimum sigma (end of denoising before the terminal 0). Overridden by `model` if connected. |
 | `rho_start` | FLOAT | 0.1 to 10.0 | 5.5 | Easing exponent for the upper half of the schedule. Higher = more gradual initial descent. |
 | `rho_end` | FLOAT | 0.1 to 20.0 | 1.2 | Easing exponent for the lower half of the schedule. Higher = more gradual final approach. |
+| `model` *(optional)* | MODEL | — | — | When connected, reads `sigma_max` and `sigma_min` directly from the model's sampling config. Required for models loaded as diffusion models (e.g. Flux, Aura, Anima) that have non-standard sigma ranges. |
 
 ### Outputs
 
@@ -69,7 +70,9 @@ The dual-exponent design means you can tune each phase completely independently,
 - The defaults (`rho_start = 5.5`, `rho_end = 1.2`) were selected through ablation testing. They are a solid starting point.
 - **Changing `rho_start`** affects how quickly the model commits to composition and coarse structure. Higher values give it more time at high sigma.
 - **Changing `rho_end`** affects the sharpness of the final refinement pass. Lower values give a sharper, faster landing.
-- Do not change `sigma_max` unless you know your model's specific sigma range. Changing it without understanding the model's training distribution can significantly harm quality.
+- **Connect `model` when using diffusion-model checkpoints** (Flux, Aura, Anima, etc. loaded via a diffusion model loader rather than a standard checkpoint). These models have different sigma ranges than the SDXL defaults, so the manual `sigma_max`/`sigma_min` values will produce black or broken images without this connection.
+- When `model` is connected, the `sigma_max` and `sigma_min` inputs are ignored — the node reads the correct values from the model automatically.
+- Do not change `sigma_max` / `sigma_min` manually unless you know your model's specific sigma range and are not using the `model` input.
 - `sigma_min` can be reduced slightly (e.g., `0.01`) for slightly crisper results, or raised slightly to avoid over-processing at the very end.
 - Use the **Sigma Visualizer** node to inspect the curve shape before using it in a full generation.
 
