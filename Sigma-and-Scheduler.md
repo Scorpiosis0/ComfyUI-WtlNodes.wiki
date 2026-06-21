@@ -78,6 +78,54 @@ The dual-exponent design means you can tune each phase completely independently,
 
 ---
 
+## Power Ease Scheduler
+
+**Category:** `WtlNodes/sigma`
+
+A sigma scheduler based on the power-law formula `σ(t) = σ_max − (σ_max − σ_min) × t^p`. The single `power` parameter controls the entire curve shape: low values produce a nearly linear descent, high values hold sigma near `sigma_max` for most of the schedule before dropping sharply at the end.
+
+### How It Works
+
+Normalized time `t ∈ [0, 1]` is raised to the power `p`, then used to interpolate between `sigma_max` and `sigma_min`:
+
+```
+t       = step_index / (steps - 1)
+sigma   = sigma_max - (sigma_max - sigma_min) * t^power
+```
+
+- At `t = 0`: `sigma = sigma_max` (start of denoising)
+- At `t = 1`: `sigma = sigma_min` (end of denoising)
+
+Higher `power` makes the curve convex — sigma stays close to `sigma_max` for longer, then descends quickly near the end. `power = 1` is a linear schedule. Values below 1 produce a concave curve that drops fast initially then slows.
+
+A terminal `0.0` is appended and a minimum spacing of `1e-4` is enforced between consecutive values to prevent SDE instability.
+
+### Parameters
+
+| Parameter | Type | Range | Default | Description |
+|---|---|---|---|---|
+| `steps` | INT | 1 to 10000 | 20 | Number of sampling steps. Output has `steps + 1` values. |
+| `sigma_max` | FLOAT | 0.0 to 1000.0 | 14.614642 | Maximum sigma. Overridden by `model` if connected. |
+| `sigma_min` | FLOAT | 0.0 to 1000.0 | 0.02917 | Minimum sigma. Overridden by `model` if connected. |
+| `power` | FLOAT | 0.1 to 20.0 | 4.0 | Exponent applied to normalized time. Controls the curve shape. |
+| `model` *(optional)* | MODEL | — | — | When connected, reads `sigma_max` and `sigma_min` directly from the model. Required for diffusion models (Flux, Anima, etc.) that have non-standard sigma ranges. |
+
+### Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `SIGMAS` | SIGMAS | The computed sigma schedule |
+
+### Tips
+
+- **`power = 1`** is a plain linear schedule — a useful baseline.
+- **`power = 4`** (default) holds sigma high for most of the run then drops sharply — good for models that benefit from more time at high noise.
+- **`power < 1`** (e.g. `0.5`) drops fast at the start and slows near the end — an ease-out shape.
+- Connect `model` when using diffusion model loaders (Anima, Flux, Aura, etc.) so the sigma range is read from the model rather than guessed from the manual inputs.
+- Use the **Sigma Visualizer** node to preview how different `power` values reshape the curve.
+
+---
+
 ## Sigma Visualizer
 
 **Category:** `WtlNodes/sigma`
