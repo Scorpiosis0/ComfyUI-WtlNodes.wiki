@@ -18,7 +18,7 @@ A professional-grade custom node pack for ComfyUI built around accurate color sc
 - [[Latent Nodes]] — Empty Latent (Advanced), Add Noise to Latent, Tiled Sampler (Custom Advanced)
 - [[Sigma and Scheduler]] — Dual Ease Cosine Scheduler, Power Ease Scheduler, Sigma Visualizer
 - [[Sampling Acceleration]] — Cache Accelerator
-- [[Preview and Compare]] — RAM Preview Image, RAM Image Compare, Blind Comparer
+- [[Preview and Compare]] — RAM Preview Image, RAM Image Compare, Blind Comparer, Image Batch, Mask Batch, Image Combiner, Mask Combiner
 - [[Logic Nodes]] — Int, Float, Text, Add, Subtract, Multiply, Divide, Square, Square Root, Text Append, Int ↔ Float
 
 ---
@@ -35,9 +35,9 @@ A professional-grade custom node pack for ComfyUI built around accurate color sc
 | Latent Nodes | 3 |
 | Sigma / Scheduler | 3 |
 | Sampling Acceleration | 1 |
-| Preview / Compare | 3 |
+| Preview / Compare | 7 |
 | Logic | 11 |
-| **Total** | **47** |
+| **Total** | **51** |
 
 ---
 

@@ -1,6 +1,6 @@
 # Mask Nodes
 
-Seven nodes for processing and transforming masks — the geometric equivalents of the [[Image Transform]] nodes, plus dedicated mask-specific utilities. All interactive nodes support the [[Live Preview System]].
+Eight nodes for processing and transforming masks — the geometric equivalents of the [[Image Transform]] nodes, plus dedicated mask-specific utilities. All interactive nodes support the [[Live Preview System]].
 
 ---
 
@@ -45,7 +45,35 @@ None — output node only (`OUTPUT_NODE = True`). The mask is displayed as a gre
 ### Tips
 
 - Drop this anywhere in a mask chain to inspect intermediate masks without writing to disk.
-- Shows the first mask in the batch as a greyscale image (white = masked, black = unmasked).
+- All masks in the batch are shown in sequence in the preview panel (white = masked, black = unmasked).
+
+---
+
+## Mask Batch (Handles Preview)
+
+**Category:** `WtlNodes/mask`
+
+Previews multiple masks of **different sizes** in a single node, without any resizing or cropping and without writing to disk. New input slots appear automatically as you connect masks — identical slot expansion behaviour to the Text Append node.
+
+### How It Works
+
+Each connected mask is unpacked frame-by-frame, converted to greyscale RGB in memory, and sent together to the browser via WebSocket. Because masks are never stacked into a tensor, there is no requirement that they share dimensions.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `mask_1` | MASK | First mask (required) |
+| `mask_2+` | MASK | Additional masks — connect more to auto-expand slots |
+
+### Outputs
+
+None — output node only (`OUTPUT_NODE = True`). Nothing is passed downstream.
+
+### Tips
+
+- Use this when you have masks from different sources or at different resolutions that you want to inspect side by side without cropping.
+- Slots trim automatically when you disconnect: trailing empty slots are cleaned up and remaining inputs are re-labelled sequentially.
 
 ---
 

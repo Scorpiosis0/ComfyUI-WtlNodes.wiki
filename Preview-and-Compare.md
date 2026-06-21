@@ -1,6 +1,6 @@
 # Preview and Compare Nodes
 
-Three nodes for viewing and comparing images directly in the ComfyUI canvas — all RAM-only with no disk I/O.
+Nine nodes for collecting, previewing, and comparing images and masks directly in the ComfyUI canvas — all RAM-only with no disk I/O.
 
 ---
 
@@ -30,6 +30,123 @@ None — this is an output node (`OUTPUT_NODE = True`). The image is shown in th
 
 - Use this anywhere in the middle of a workflow to inspect intermediate results without writing anything to disk.
 - Supports batches — all images in the batch are shown in sequence in the preview panel.
+
+---
+
+## Image Batch
+
+**Category:** `WtlNodes/image`
+
+Stacks multiple images into a single `IMAGE` tensor. New input slots appear automatically as you connect images.
+
+### How It Works
+
+All connected images are flattened frame-by-frame and stacked with `torch.stack`. Because a tensor requires uniform dimensions, any frame whose size differs from `image_1` is rescaled and center-cropped using ComfyUI's own `common_upscale(..., "center")` — the same method the built-in `ImageBatch` node uses. No black borders are added.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image_1` | IMAGE | First image — sets the target dimensions |
+| `image_2+` | IMAGE | Additional images — connect more to auto-expand slots |
+
+### Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `batch (crops to image 1 size)` | IMAGE | All frames stacked into a single `(B, H, W, C)` tensor |
+
+### Tips
+
+- Slots trim automatically when you disconnect: trailing empty slots are removed and the remaining inputs are re-labelled sequentially.
+- Each input can itself be a multi-frame batch tensor — all frames from all inputs are included in the output.
+- If you need to combine images of **different sizes without any cropping**, use **Image Combiner** instead.
+
+---
+
+## Mask Batch
+
+**Category:** `WtlNodes/mask`
+
+The mask equivalent of **Image Batch** — stacks multiple masks into a single `MASK` tensor. Works identically but for `(H, W)` mask tensors.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `mask_1` | MASK | First mask — sets the target dimensions |
+| `mask_2+` | MASK | Additional masks — connect more to auto-expand slots |
+
+### Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `batch (crops to mask 1 size)` | MASK | All frames stacked into a single `(B, H, W)` tensor |
+
+---
+
+## Image Combiner
+
+**Category:** `WtlNodes/image`
+
+Combines multiple images into an **IMAGE list** and previews all of them in the node — without cropping or resizing and without writing to disk. The output carries ComfyUI's list icon (3×3 grid), meaning downstream nodes are called once per image in the list.
+
+### How It Works
+
+All connected images are collected frame-by-frame. Each frame is kept at its original dimensions and wrapped in its own `(1, H, W, C)` tensor. The entire collection is sent to the browser as a single RAM-only preview and returned as a Python list with `OUTPUT_IS_LIST = (True,)`.
+
+Because `INPUT_IS_LIST = True` is also set, ComfyUI hands all inputs to a **single `execute` call** rather than looping once per frame — this is what allows all images to appear in the preview simultaneously.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `image_1` | IMAGE | First image (required) |
+| `image_2+` | IMAGE | Additional images — connect more to auto-expand slots |
+
+### Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `images` | IMAGE *(list)* | Each image as a separate `(1, H, W, C)` tensor at its original size |
+
+### Buttons
+
+| Button | Color | Action |
+|---|---|---|
+| 📦 Save as ZIP | Purple | Packs all previewed frames as numbered PNGs into a single ZIP archive and downloads it |
+
+### Tips
+
+- The list output pairs naturally with any node that has `INPUT_IS_LIST` — each downstream node will be called once per image.
+- Use this when images have different sizes and you need to preserve each one's original dimensions.
+- The ZIP download uses a pure-JS uncompressed archive (no external library) — every file inside is a lossless PNG.
+
+---
+
+## Mask Combiner
+
+**Category:** `WtlNodes/mask`
+
+The mask equivalent of **Image Combiner** — combines multiple masks into a **MASK list** and previews all of them in the node. Each mask keeps its original dimensions.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `mask_1` | MASK | First mask (required) |
+| `mask_2+` | MASK | Additional masks — connect more to auto-expand slots |
+
+### Outputs
+
+| Output | Type | Description |
+|---|---|---|
+| `masks` | MASK *(list)* | Each mask as a separate `(1, H, W)` tensor at its original size |
+
+### Tips
+
+- Masks are visualised as greyscale images in the preview panel.
+- Like Image Combiner, pairs naturally with any downstream node that accepts a MASK list.
 
 ---
 
